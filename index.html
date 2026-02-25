@@ -666,18 +666,14 @@ function renderLimitWarnings() {
 }
 
 // ══════════════════════ LOGGING ══════════════════════
-let selCard = null;
+window._selCard = null;
 
-function selCard_fn(card) {
-  selCard = card;
-  document.querySelectorAll('.chip').forEach(c => {
-    c.className = 'chip';
-  });
+function selCard(card) {
+  window._selCard = card;
+  document.querySelectorAll('.chip').forEach(c => { c.className = 'chip'; });
   document.getElementById('chip-'+card)?.classList.add('sel-'+card);
   parsePreview();
 }
-// alias
-function selCard(card) { selCard_fn(card); }
 
 function parseText(text) {
   const amtMatch = text.match(/\$?([\d,]+\.?\d{0,2})/);
@@ -700,7 +696,7 @@ function parsePreview() {
   const prev = document.getElementById('parse-preview');
   if (!text.trim()) { prev.style.display = 'none'; return; }
   const { amount, cat } = parseText(text);
-  const cardName = selCard ? CARDS[selCard]?.name : '— pick a card below —';
+  const cardName = window._selCard ? CARDS[window._selCard]?.name : '— pick a card below —';
   prev.style.display = 'block';
   prev.innerHTML = `<span style="color:var(--muted)">Amount:</span> <strong style="color:${amount?'var(--green)':'var(--red)'}">${amount ? fmt(amount) : '⚠️ no amount found'}</strong><br>
     <span style="color:var(--muted)">Category:</span> <strong>${cat}</strong><br>
@@ -712,10 +708,10 @@ function logExp() {
   if (!text) { toast('⚠️ Type something first'); return; }
   const { amount, cat } = parseText(text);
   if (!amount || amount <= 0) { toast('⚠️ Couldn\'t find an amount — try "$18.50"'); return; }
-  if (!selCard) { toast('⚠️ Pick a card first'); return; }
+  if (!window._selCard) { toast('⚠️ Pick a card first'); return; }
 
   S.expenses.unshift({
-    id: Date.now(), raw: text, amount, cat, card: selCard,
+    id: Date.now(), raw: text, amount, cat, card: window._selCard,
     date: todayKey(),
     time: new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})
   });
@@ -723,10 +719,10 @@ function logExp() {
 
   document.getElementById('voice-input').value = '';
   document.getElementById('parse-preview').style.display = 'none';
-  selCard = null;
+  window._selCard = null;
   document.querySelectorAll('.chip').forEach(c => c.className = 'chip');
 
-  toast('✅ Logged ' + fmt(amount) + ' · ' + CARDS[selCard || 'cash']?.name || '');
+  toast('✅ Logged ' + fmt(amount));
   renderToday();
 }
 
